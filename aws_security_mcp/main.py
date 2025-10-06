@@ -1,3 +1,33 @@
+from fastapi import Request
+
+# Add FastAPI endpoint for sequential-thinking testing
+app = FastAPI()
+
+@app.post("/sequential-thinking/invoke")
+async def sequential_thinking_invoke(request: Request):
+    data = await request.json()
+    prompt = data.get("prompt")
+    tools = data.get("tools", [])
+    model = data.get("model", "anthropic.claude-3-5-sonnet-20240620-v1:0")
+    result = invoke_sequential_thinking(prompt, tools, model)
+    return result
+import requests
+
+# Sequential Thinking Integration
+def invoke_sequential_thinking(prompt, tools, model="anthropic.claude-3-5-sonnet-20240620-v1:0"):
+    """Invoke the sequential-thinking server running in the same container."""
+    payload = {
+        "prompt": prompt,
+        "tools": tools,
+        "model": model
+    }
+    try:
+        response = requests.post("http://localhost:3000/invoke", json=payload, timeout=60)
+        response.raise_for_status()
+        return response.json()
+    except Exception as e:
+        logger.error(f"Sequential thinking server error: {e}")
+        return {"error": str(e)}
 """Entry point for AWS Security MCP server."""
 
 import importlib
